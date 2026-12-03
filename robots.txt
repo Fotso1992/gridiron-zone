@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fotso1992.github.io/gridiron-zone/sitemap.xml
+Sitemap: https://fotso1992.github.io/gridiron-zone/news-sitemap.xml

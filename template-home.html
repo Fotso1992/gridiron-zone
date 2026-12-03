@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gridiron Zone · Actualité du football américain et de la NFL en français</title>
+<meta name="description" content="Toute l'actualité NFL en français : transferts, blessures, résultats, classements et analyses du football américain, mis à jour chaque jour.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="{{SITE}}/">
+<link rel="alternate" type="application/rss+xml" title="Gridiron Zone" href="{{SITE}}/rss.xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Gridiron Zone"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Gridiron Zone · Actualité du football américain"><meta property="og:description" content="Toute l'actualité NFL en français, mise à jour chaque jour."><meta property="og:url" content="{{SITE}}/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Gridiron Zone","url":"{{SITE}}/","inLanguage":"fr"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a sports site, loud like a stadium on game night
+   IDEA the stadium itself: turf with yard lines, a scoreboard, a ticket stub for each game
+   PICTURE the live scoreboard set on the turf, full width, with drawn yard lines
+   COLOUR turf green ground band, chalk white, scoreboard black, red for LIVE, gold for points
+   TYPE Saira Condensed 800 (stadium numbers) + Inter
+   LAYOUT nav bar, turf band with live board, then tabbed sections; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0d120e);--card:light-dark(#fff,#161d18);--ink:light-dark(#121a14,#eef3ee);--line:light-dark(#dde3dc,#2a342c);--turf:#0f6a34;--turf2:#0b5228;--red:#e5322b;--gold:#f2b705;--board:#0c0f0d}
+:root{--mut:light-dark(#5a665c,#a0ada3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Saira Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4vw,42px);margin:0 0 16px}
+h3{font-size:22px;margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+/* nav */
+header{position:sticky;top:0;z-index:5;background:var(--board);color:#fff}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+.logo{font:800 26px/1 "Saira Condensed",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo svg{width:34px;height:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs a{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:6px;text-decoration:none;font-weight:600;color:#cfd8d1}
+.tabs a:hover{background:#1f2822;color:#fff}
+.tabs a[aria-current=page]{background:#fff;color:var(--board)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.fb{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;background:#1877f2;color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.tick{display:flex;align-items:center;background:#000;border-bottom:1px solid #2a332c;overflow:hidden;font-size:14px}
+.tick .lab{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 12px;background:var(--red);color:#fff;font:800 16px/1 "Saira Condensed",sans-serif;z-index:1}
+.tick .vp{flex:1;overflow:hidden}
+.tick .rail{display:flex;width:max-content;animation:roll 45s linear infinite}
+.tick:hover .rail{animation-play-state:paused}
+@keyframes roll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tick .rail{animation:none}.tick .vp{overflow-x:auto}}
+.ti{display:flex;align-items:center;gap:8px;padding:9px 18px;border-right:1px solid #2a332c;white-space:nowrap;color:#d6dfd8}
+.ti b{color:#fff;font-variant-numeric:tabular-nums}
+.ti .w{color:var(--gold)}
+.ti small{color:#8e9b91;font-size:13px}
+.ti .lv{color:#fff;background:var(--red);border-radius:3px;padding:0 5px;font-size:12px;font-weight:700}
+.demo{background:#20291f;color:#c9d6cb;font-size:13px;text-align:center;padding:4px 16px}
+/* turf band */
+.turf{position:relative;background:repeating-linear-gradient(90deg,var(--turf) 0 9.09%,var(--turf2) 9.09% 18.18%);color:#fff;overflow:hidden}
+.turf>svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.turf .band{position:relative}
+.board{background:var(--board);border:6px solid #262d28;border-radius:14px;padding:18px clamp(14px,3vw,32px);box-shadow:0 18px 0 -8px rgba(0,0,0,.35);max-width:900px;margin:0 auto}
+.btop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:#a9b5ab}
+.live{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;font-weight:700;border-radius:4px;padding:2px 8px;font-size:13px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(8px,3vw,30px);margin:14px 0}
+.team{display:flex;align-items:center;gap:12px}
+.team.r{flex-direction:row-reverse;text-align:right}
+.badge{flex:none;display:grid;place-items:center;width:clamp(44px,8vw,68px);aspect-ratio:1;border-radius:50%;font:800 clamp(15px,2.4vw,22px)/1 "Saira Condensed",sans-serif;color:#fff;border:3px solid rgba(255,255,255,.85)}
+.tname{font:800 clamp(20px,3.4vw,34px)/1 "Saira Condensed",sans-serif}
+.trec{font-size:13px;color:#a9b5ab}
+@media(max-width:600px){.team,.team.r{flex-direction:column;text-align:center;gap:6px}.tname{font-size:20px}.fb{display:none}}
+.pts{font:800 clamp(52px,10vw,96px)/1 "Saira Condensed",sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;gap:.3em}
+.pts span:nth-child(2){color:#4b554d}
+.bfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid #2a332c;padding-top:12px;font-size:14px;color:#d6dfd8}
+.bfoot b{color:var(--gold)}
+.feed{list-style:none;margin:14px 0 0;padding:0;max-height:120px;overflow:hidden;font-size:14px;color:#c4cfc6}
+.feed li{padding:4px 0;border-top:1px dashed #2a332c}
+.feed .t{color:var(--gold);font-weight:700;margin-right:8px;white-space:nowrap}
+/* generic */
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pad{padding:16px}
+.meta{font-size:13px;color:var(--mut)}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;background:color-mix(in srgb,var(--turf) 16%,transparent);color:light-dark(var(--turf),#7fd59d)}
+.thumb{display:block;width:100%;height:160px}
+.lead{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+.lead .thumb{height:100%;min-height:260px}
+.side{display:grid;gap:12px;align-content:start}
+.side .card{display:grid;grid-template-columns:96px minmax(0,1fr)}
+.side .thumb{height:100%;min-height:84px}
+@media(max-width:760px){.lead{grid-template-columns:1fr}.lead .thumb{min-height:190px}}
+.row{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.row h2{margin:0}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* match tickets */
+.day{font:800 20px/1 "Saira Condensed",sans-serif;margin:22px 0 10px;color:var(--mut)}
+.tk{display:grid;grid-template-columns:86px minmax(0,1fr) 120px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.tk .when{align-self:stretch;display:grid;place-content:center;text-align:center;border-right:2px dashed var(--line);padding:10px 6px;font-weight:700;white-space:nowrap}
+.tk .when small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.tk .mid{padding:10px 16px;display:grid;gap:6px}
+.ln{display:flex;align-items:center;gap:10px}
+.ln .badge{width:34px;border-width:2px;font-size:13px}
+.ln .nm{flex:1;font-weight:600}
+.ln .sc{font:800 24px/1 "Saira Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.ln.lose{opacity:.5}
+.tk .st{padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.tk.on{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+@media(max-width:520px){.tk{grid-template-columns:70px minmax(0,1fr)}.tk .st{grid-column:1/-1;border-top:1px solid var(--line);text-align:left;padding:8px 14px}}
+/* pronos */
+.pgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr}}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rules span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.rules b{color:light-dark(#9a7200,var(--gold))}
+.pk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.pk .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.pick button{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700;text-align:left}
+.pick button .badge{width:34px;border-width:2px;font-size:13px}
+.pick button[aria-pressed=true]{border-color:var(--turf);background:color-mix(in srgb,var(--turf) 14%,transparent)}
+.pick .vs{font:800 18px "Saira Condensed",sans-serif;color:var(--mut)}
+.exact{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}
+.exact input{width:64px;height:44px;font:600 16px Inter,sans-serif;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.save{min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--turf);color:#fff;font-weight:700}
+.toast{font-size:14px;color:light-dark(var(--turf),#7fd59d);margin-left:10px}
+.res{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.res b{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.rank{font:800 20px "Saira Condensed",sans-serif;width:44px}
+tr.me{background:color-mix(in srgb,var(--gold) 18%,transparent);font-weight:700}
+tr.p1 .rank{color:light-dark(#9a7200,var(--gold))}
+.lb{position:sticky;top:84px}
+@media(max-width:860px){.lb{position:static}}
+/* video + footer */
+.vid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.vid a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vid svg{display:block;width:100%;height:130px}
+footer{background:var(--board);color:#c9d3cb;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+.view{display:none}.view.show{display:block}
+</style>
+</head>
+<body>
+<div class="demo">Scores, calendrier et pronostics : version de démonstration en attendant le flux officiel des résultats.</div>
+<header>
+  <div class="tick" aria-label="Scores des matchs"><span class="lab">SCORES</span><div class="vp"><div class="rail" id="rail"></div></div></div>
+  <nav class="nav" aria-label="Navigation principale">
+    <a class="logo" href="#accueil"><svg viewBox="0 0 34 22" aria-hidden="true"><ellipse cx="17" cy="11" rx="16" ry="10" fill="#8b4a22"/><path d="M8 11h18M12 8v6M15 8v6M18 8v6M21 8v6" stroke="#fff" stroke-width="1.6"/></svg>Gridiron Zone</a>
+    <div class="tabs">
+      <a href="#accueil">Accueil</a>
+      <a href="actualite/">Actualité</a>
+      <a href="#matchs"><span class="dot"></span>Matchs &amp; live</a>
+      <a href="#pronos">Pronostics</a>
+    </div>
+    <a class="fb" href="https://www.facebook.com/">Notre page Facebook</a>
+  </nav>
+</header>
+
+<section class="turf" aria-label="Match en direct">
+  <svg class="lines" id="lines" aria-hidden="true"></svg>
+  <div class="band">
+    <div class="board">
+      <div class="btop"><span class="live"><span class="dot" style="background:#fff"></span>EN DIRECT</span><span>Semaine 14 · Thursday Night · Arrowhead Stadium</span></div>
+      <div class="score">
+        <div class="team"><span class="badge" style="background:#c8102e">KC</span><div><div class="tname">Chiefs</div><div class="trec">10-2</div></div></div>
+        <div class="pts" aria-live="polite"><span id="sh">17</span><span>:</span><span id="sa">14</span></div>
+        <div class="team r"><span class="badge" style="background:#00338d">BUF</span><div><div class="tname">Bills</div><div class="trec">9-3</div></div></div>
+      </div>
+      <div class="bfoot"><span>Quart-temps <b id="qt">3</b> · <b id="clk">08:42</b></span><span id="down">2e &amp; 6 à la 41 de BUF</span><span>Possession : <b id="pos">KC</b></span></div>
+      <ul class="feed" id="feed"></ul>
+    </div>
+  </div>
+</section>
+
+<main>
+<section class="view band" id="v-accueil"><div class="wrap">
+  <div class="row"><h2>À la une</h2><span class="meta">Mis à jour le {{UPDATED}}</span></div>
+  <div class="lead">{{LEAD}}</div>
+  <div class="row" style="margin-top:36px"><h2>Dernières actus</h2><a class="meta" href="actualite/">Toutes les actus</a></div>
+  <div class="grid g3">{{NEWS}}</div>
+  <div class="row" style="margin-top:36px"><h2>Ce week-end</h2><a href="#matchs" class="meta">Tout le calendrier</a></div>
+  <div id="soon"></div>
+</div></section>
+
+<section class="view band" id="v-matchs"><div class="wrap">
+  <div class="row"><h2>Matchs, live et résultats</h2>
+    <div class="filters" id="flt">
+      <button data-f="all" aria-pressed="true">Tous</button>
+      <button data-f="live" aria-pressed="false">En direct</button>
+      <button data-f="soon" aria-pressed="false">À venir</button>
+      <button data-f="final" aria-pressed="false">Résultats</button>
+    </div>
+  </div>
+  <p class="meta" style="margin:0">Heures affichées en GMT+1. Les scores des matchs en cours se mettent à jour automatiquement.</p>
+  <div id="list"></div>
+</div></section>
+
+<section class="view band" id="v-pronos"><div class="wrap">
+  <h2>Pronostics · Semaine 14</h2>
+  <div class="rules"><span>Bon vainqueur <b>+3 pts</b></span><span>Écart à 7 pts près <b>+2 pts</b></span><span>Score exact <b>+5 pts</b></span><span>Fermeture au coup d'envoi</span></div>
+  <div class="pgrid">
+    <div>
+      <div id="picks"></div>
+      <button class="save" id="save">Valider mes pronostics</button><span class="toast" id="toast" role="status"></span>
+      <h3 style="margin:30px 0 6px">Mes points · Semaine 13</h3>
+      <div id="mine"></div>
+    </div>
+    <aside class="card pad lb">
+      <div class="row" style="margin-bottom:6px"><h3>Classement général</h3><span class="meta">après 13 semaines</span></div>
+      <table><thead><tr><th>#</th><th>Pronostiqueur</th><th class="n">Bons</th><th class="n">Points</th></tr></thead><tbody id="rank"></tbody></table>
+    </aside>
+  </div>
+</div></section>
+
+</main>
+
+<footer class="band"><div class="wrap">
+  <div><b style="font:800 22px 'Saira Condensed',sans-serif;color:#fff">Gridiron Zone</b><br>L'actualité du football américain en français.</div>
+  <div>Contact : contact@gridironzone.example<br>Suivez-nous sur Facebook</div>
+  <div>© 2026 · Mentions légales · Règlement des pronostics</div>
+</div></footer>
+
+<script>
+{
+const T={KC:['Chiefs','#c8102e'],BUF:['Bills','#00338d'],PHI:['Eagles','#004c54'],DAL:['Cowboys','#041e42'],SF:['49ers','#aa0000'],DET:['Lions','#0076b6'],BAL:['Ravens','#241773'],CIN:['Bengals','#fb4f14'],GB:['Packers','#203731'],CHI:['Bears','#0b162a'],MIA:['Dolphins','#008e97'],NYJ:['Jets','#125740'],LAR:['Rams','#003594'],SEA:['Seahawks','#002244'],HOU:['Texans','#03202f'],PIT:['Steelers','#101820']};
+const M=[
+ {id:1,d:'Jeu. 3 déc.',h:'02:15',a:'BUF',hm:'KC',st:'live'},
+ {id:2,d:'Dim. 6 déc.',h:'19:00',a:'DAL',hm:'PHI',st:'soon'},
+ {id:3,d:'Dim. 6 déc.',h:'19:00',a:'CIN',hm:'BAL',st:'soon'},
+ {id:4,d:'Dim. 6 déc.',h:'19:00',a:'CHI',hm:'GB',st:'soon'},
+ {id:5,d:'Dim. 6 déc.',h:'22:25',a:'DET',hm:'SF',st:'soon'},
+ {id:6,d:'Lun. 7 déc.',h:'02:20',a:'NYJ',hm:'MIA',st:'soon'},
+ {id:7,d:'Mar. 8 déc.',h:'02:15',a:'SEA',hm:'LAR',st:'soon'},
+ {id:8,d:'Dim. 29 nov.',h:'19:00',a:'PHI',hm:'BAL',st:'final',s:[24,27]},
+ {id:9,d:'Dim. 29 nov.',h:'19:00',a:'PIT',hm:'CIN',st:'final',s:[20,17]},
+ {id:10,d:'Dim. 29 nov.',h:'22:25',a:'SF',hm:'SEA',st:'final',s:[31,21]},
+ {id:11,d:'Lun. 30 nov.',h:'02:20',a:'HOU',hm:'DET',st:'final',s:[13,34]}
+];
+const RK=[['Kevin_TD',138,41],['Moussa237',131,39],['LaRedZone',126,38],['Ange.QB',119,36],['Blitz_Abidjan',114,35],['Sandrine M.',108,33],['Coach_Dla',101,31]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bd=k=>`<span class="badge" style="background:${T[k][1]}">${k}</span>`;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const art=(a,b,big)=>{const w=400,h=big?260:160;let l='';for(let i=1;i<10;i++)l+=`<line x1="${i*40}" y1="0" x2="${i*40}" y2="${h}" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`;
+ return `<svg class="thumb" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${a}${b}${h}" x1="0" x2="1"><stop offset="0" stop-color="${T[a][1]}"/><stop offset=".5" stop-color="#0f6a34"/><stop offset="1" stop-color="${T[b][1]}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g${a}${b}${h})"/>${l}<ellipse cx="200" cy="${h/2+6}" rx="58" ry="10" fill="#000" opacity=".25"/><g transform="translate(200 ${h/2-8}) rotate(-18)"><ellipse rx="54" ry="30" fill="#8b4a22"/><ellipse rx="54" ry="30" fill="none" stroke="#5e2f13" stroke-width="3"/><path d="M-22 0h44M-14-6v12M-5-6v12M4-6v12M13-6v12" stroke="#fff" stroke-width="3"/><path d="M-40-14q40-14 80 0" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/></g><text x="22" y="${h-18}" fill="#fff" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="34">${a}</text><text x="${w-22}" y="${h-18}" fill="#fff" text-anchor="end" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="34">${b}</text></svg>`};
+
+/* yard lines on turf */
+const lines=document.getElementById('lines');
+const drawL=()=>{const W=lines.clientWidth,H=lines.clientHeight;let s='';for(let i=1;i<11;i++){const x=W*i/11;s+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>`;for(let y=10;y<H;y+=22)s+=`<line x1="${x-W/22}" y1="${y}" x2="${x-W/22}" y2="${y+6}" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>`;if(W>700){const n=i<=5?i*10:(11-i)*10;s+=`<text x="${x}" y="${H-24}" fill="#fff" fill-opacity=".5" text-anchor="middle" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="34">${n===50?'50':n}</text>`}}lines.innerHTML=s};
+const roL=new ResizeObserver(drawL);roL.observe(lines);
+
+/* ticker */
+const rail=document.getElementById('rail');
+const tItem=m=>{const s=m.s,fin=m.st==='final',lv=m.st==='live';const wa=fin&&s[0]>s[1],wh=fin&&s[1]>s[0];
+ const tag=lv?`<span class="lv">LIVE</span><small>${m.clock||''}</small>`:fin?'<small>Final</small>':`<small>${m.d.split(' ').slice(0,3).join(' ')} · ${m.h}</small>`;
+ const side=(k,v,w)=>`<span class="${w?'w':''}">${k}</span>${v!=null?` <b class="${w?'w':''}">${v}</b>`:''}`;
+ return `<span class="ti">${tag} ${side(m.a,s?s[0]:null,wa)} <small>@</small> ${side(m.hm,s?s[1]:null,wh)}</span>`};
+const renderTick=()=>{const order=[...M.filter(m=>m.st==='live'),...M.filter(m=>m.st==='final'),...M.filter(m=>m.st==='soon')];const h=order.map(tItem).join('');rail.innerHTML=h+h};
+
+/* live simulation */
+const L={h:17,a:14,q:3,c:522,pos:'KC'};
+const plays=[['KC','Passe de 14 yards complétée, premier essai'],['BUF','Sack ! Perte de 7 yards'],['KC','Course de 6 yards au centre'],['BUF','Passe incomplète, 3e essai'],['KC','TOUCHDOWN ! Réception dans la end zone',7],['BUF','Field goal de 44 yards réussi',3],['BUF','Interception ! Ballon récupéré à la 30'],['KC','Punt de 48 yards, retour de 9 yards']];
+const feed=document.getElementById('feed');let fl=[['08:42','KC','Course de 9 yards sur la gauche'],['09:20','BUF','Punt, ballon à la 22 de KC'],['10:05','BUF','Passe de 11 yards, premier essai']];
+const mm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const showLive=()=>{sh.textContent=L.h;sa.textContent=L.a;qt.textContent=L.q;clk.textContent=mm(L.c);pos.textContent=L.pos;feed.innerHTML=fl.slice(0,4).map(f=>`<li><span class="t">${f[0]}</span>${f[1]} · ${esc(f[2])}</li>`).join('');const m=M[0];m.s=[L.a,L.h];m.clock=`Q${L.q} · ${mm(L.c)}`;renderTick();if(cur==='matchs')renderList()};
+const sh=document.getElementById('sh'),sa=document.getElementById('sa'),qt=document.getElementById('qt'),clk=document.getElementById('clk'),pos=document.getElementById('pos');
+setInterval(()=>{L.c-=Math.floor(25+rnd()*20);if(L.c<=0){L.q=L.q<4?L.q+1:4;L.c=L.q<4?900:0}const p=plays[Math.floor(rnd()*plays.length)];L.pos=p[0];if(p[2]){if(p[0]==='KC')L.h+=p[2];else L.a+=p[2]}fl.unshift([mm(L.c),p[0],p[1]]);showLive()},6000);
+
+/* matches list */
+let filt='all',cur='accueil';
+const ticket=m=>{const s=m.s,fin=m.st==='final',lv=m.st==='live';const wa=fin&&s[0]>s[1],wh=fin&&s[1]>s[0];
+ const ln=(k,v,lose)=>`<div class="ln${lose?' lose':''}">${bd(k)}<span class="nm">${T[k][0]}</span>${v!=null?`<span class="sc">${v}</span>`:''}</div>`;
+ return `<div class="tk${lv?' on':''}"><div class="when">${m.h}<small>${m.d.split(' ')[0]}</small></div><div class="mid">${ln(m.a,s?s[0]:null,wh)}${ln(m.hm,s?s[1]:null,wa)}</div><div class="st">${lv?`<span class="live"><span class="dot" style="background:#fff"></span>LIVE</span><br>${m.clock||'Q3 · 08:42'}`:fin?'<b style="color:var(--ink)">Terminé</b><br>Résumé vidéo':'À venir<br><a href="#pronos">Pronostiquer</a>'}</div></div>`};
+const renderList=()=>{const sel=M.filter(m=>filt==='all'||m.st===filt);const days=[...new Set(sel.map(m=>m.d))];document.getElementById('list').innerHTML=sel.length?days.map(d=>`<div class="day">${d}</div>`+sel.filter(m=>m.d===d).map(ticket).join('')).join(''):'<p class="meta">Aucun match dans cette catégorie pour le moment.</p>'};
+document.getElementById('flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;for(const x of document.querySelectorAll('#flt button'))x.setAttribute('aria-pressed',x===b);renderList()});
+document.getElementById('soon').innerHTML=M.filter(m=>m.st==='soon').slice(0,3).map(ticket).join('');
+
+/* pronostics */
+let P={};try{P=JSON.parse(localStorage.getItem('gz-picks')||'{}')}catch(e){}
+const renderPicks=()=>{document.getElementById('picks').innerHTML=M.filter(m=>m.st!=='final').map(m=>{const p=P[m.id]||{};const lock=m.st==='live';
+ const btn=k=>`<button data-m="${m.id}" data-t="${k}" aria-pressed="${p.w===k}" ${lock?'disabled':''}>${bd(k)}${T[k][0]}</button>`;
+ return `<div class="pk"><div class="top"><span>${m.d} · ${m.h}</span><span>${lock?'Fermé, match en cours':'Ouvert'}</span></div><div class="pick">${btn(m.a)}<span class="vs">@</span>${btn(m.hm)}</div>${lock?'':`<label class="exact">Score exact (facultatif) <input id="ea${m.id}" inputmode="numeric" maxlength="2" aria-label="Points ${T[m.a][0]}" value="${p.a??''}"> – <input id="eh${m.id}" inputmode="numeric" maxlength="2" aria-label="Points ${T[m.hm][0]}" value="${p.h??''}"></label>`}</div>`}).join('')};
+document.getElementById('picks').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;(P[b.dataset.m]=P[b.dataset.m]||{}).w=b.dataset.t;renderPicks()});
+const pts=(m,p)=>{if(!p||!p.w)return 0;const [sa,sh]=m.s,win=sa>sh?m.a:m.hm;if(p.w!==win)return 0;let n=3;if(p.a!=null){const d=Math.abs((p.a-p.h)-(sa-sh));if(d<=7)n+=2;if(p.a===sa&&p.h===sh)n+=5}return n};
+const DEMO={8:{w:'BAL',a:20,h:24},9:{w:'CIN',a:17,h:23},10:{w:'SF',a:28,h:21},11:{w:'DET',a:13,h:34}};
+const fin=M.filter(m=>m.st==='final');const myWeek=fin.reduce((t,m)=>t+pts(m,DEMO[m.id]),0);
+document.getElementById('mine').innerHTML=fin.map(m=>{const p=DEMO[m.id],n=pts(m,p);return `<div class="res"><span>${T[m.a][0]} ${m.s[0]} – ${m.s[1]} ${T[m.hm][0]}<br><span class="meta">Mon prono : ${T[p.w][0]} (${p.a}-${p.h})</span></span><b>${n?'+'+n:'0'} pt${n>1?'s':''}</b></div>`}).join('')+`<div class="res"><b>Total semaine 13</b><b>${myWeek} pts</b></div>`;
+const rows=[...RK,['Vous',97+myWeek,30]].sort((x,y)=>y[1]-x[1]);
+document.getElementById('rank').innerHTML=rows.map((r,i)=>`<tr class="${r[0]==='Vous'?'me':''}${i===0?' p1':''}"><td class="rank">${i+1}</td><td>${esc(r[0])}</td><td class="n">${r[2]}</td><td class="n"><b>${r[1]}</b></td></tr>`).join('');
+document.getElementById('save').addEventListener('click',()=>{for(const m of M.filter(m=>m.st==='soon')){const a=document.getElementById('ea'+m.id),h=document.getElementById('eh'+m.id);const va=parseInt(a.value,10),vh=parseInt(h.value,10);if(!isNaN(va)&&!isNaN(vh)){(P[m.id]=P[m.id]||{}).a=va;P[m.id].h=vh}}
+ const n=Object.values(P).filter(p=>p.w).length;try{localStorage.setItem('gz-picks',JSON.stringify(P))}catch(e){}document.getElementById('toast').textContent=n?`${n} pronostic${n>1?'s':''} enregistré${n>1?'s':''} (sur cet appareil, maquette).`:'Choisissez au moins un vainqueur.'});
+
+/* routing */
+const route=()=>{let h=location.hash.slice(1);if(!['accueil','matchs','pronos'].includes(h))h='accueil';cur=h;for(const v of document.querySelectorAll('.view'))v.classList.toggle('show',v.id==='v-'+h);for(const a of document.querySelectorAll('.tabs a')){if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}if(h==='matchs')renderList();if(h==='pronos')renderPicks()};
+addEventListener('hashchange',route);
+showLive();renderPicks();route();
+}
+</script>
+</body>
+</html>
