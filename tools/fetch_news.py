@@ -1,8 +1,8 @@
-"""Liste les actus NFL récentes de Google News pas encore traitées.
+"""Lists recent NFL stories from Google News that are not yet covered.
 
 Usage :
-  python tools/fetch_news.py            -> affiche les sujets des dernières 24 h non traités
-  python tools/fetch_news.py --mark "Titre exact"   -> marque un sujet comme traité
+  python tools/fetch_news.py            -> show uncovered stories from the last 24 h
+  python tools/fetch_news.py --mark "Titre exact"   -> mark a story as covered
 """
 import datetime as dt
 import email.utils
@@ -28,14 +28,14 @@ def main():
         data["covered"].append({"title": sys.argv[2], "at": dt.datetime.now(dt.timezone.utc).isoformat()})
         data["covered"] = data["covered"][-500:]
         COV.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-        print("Marqué :", sys.argv[2])
+        print("Marked:", sys.argv[2])
         return
     req = urllib.request.Request(CFG["google_news_rss"], headers={"User-Agent": "Mozilla/5.0 (news reader)"})
     root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
     done = {c["title"] for c in data["covered"]}
     now = dt.datetime.now(dt.timezone.utc)
     today = sum(1 for c in data["covered"] if dt.datetime.fromisoformat(c["at"]) > now - dt.timedelta(hours=24))
-    print(f"Articles publiés ces dernières 24 h : {today} / {CFG['max_articles_per_day']}")
+    print(f"Articles published in the last 24 h: {today} / {CFG['max_articles_per_day']}")
     for it in root.iter("item"):
         title = it.findtext("title") or ""
         when = email.utils.parsedate_to_datetime(it.findtext("pubDate"))

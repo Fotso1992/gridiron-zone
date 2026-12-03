@@ -1,41 +1,44 @@
-"""Construit le site Gridiron Zone à partir des articles Markdown.
+"""Builds the Gridiron Zone static site from Markdown articles.
 
-Usage :  python tools/build.py
-Lit content/articles/*.md et génère :
-  index.html, actualite/index.html, articles/<slug>.html,
-  sitemap.xml, news-sitemap.xml, rss.xml, robots.txt
+Usage:  python tools/build.py
+Reads content/articles/*.md and config.json, then writes:
+  index.html, news/index.html, articles/<slug>.html, legal pages,
+  sitemap.xml, news-sitemap.xml, rss.xml, robots.txt, ads.txt
 """
 import datetime as dt
 import html
 import json
 import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 SITE = CFG["site_url"].rstrip("/")
 NAME = CFG["site_name"]
+FB = CFG.get("facebook_url") or "https://www.facebook.com/"
+ADS = (CFG.get("adsense_client") or "").strip()          # e.g. ca-pub-1234567890123456
+SLOT = (CFG.get("adsense_slot") or "").strip()            # optional display ad unit id
+BOOKS = [b for b in CFG.get("sportsbooks", []) if b.get("url")]
 
 TEAMS = {
-    "ARI": ("Cardinals", "#97233f"), "ATL": ("Falcons", "#a71930"), "BAL": ("Ravens", "#241773"),
-    "BUF": ("Bills", "#00338d"), "CAR": ("Panthers", "#0085ca"), "CHI": ("Bears", "#0b162a"),
-    "CIN": ("Bengals", "#fb4f14"), "CLE": ("Browns", "#311d00"), "DAL": ("Cowboys", "#041e42"),
-    "DEN": ("Broncos", "#fb4f14"), "DET": ("Lions", "#0076b6"), "GB": ("Packers", "#203731"),
-    "HOU": ("Texans", "#03202f"), "IND": ("Colts", "#002c5f"), "JAX": ("Jaguars", "#006778"),
-    "KC": ("Chiefs", "#c8102e"), "LAC": ("Chargers", "#0080c6"), "LAR": ("Rams", "#003594"),
-    "LV": ("Raiders", "#000000"), "MIA": ("Dolphins", "#008e97"), "MIN": ("Vikings", "#4f2683"),
-    "NE": ("Patriots", "#002244"), "NO": ("Saints", "#9f8958"), "NYG": ("Giants", "#0b2265"),
-    "NYJ": ("Jets", "#125740"), "PHI": ("Eagles", "#004c54"), "PIT": ("Steelers", "#101820"),
-    "SEA": ("Seahawks", "#002244"), "SF": ("49ers", "#aa0000"), "TB": ("Buccaneers", "#d50a0a"),
-    "TEN": ("Titans", "#0c2340"), "WAS": ("Commanders", "#5a1414"), "NFL": ("NFL", "#013369"),
+    "ARI": ("Arizona Cardinals", "#97233f"), "ATL": ("Atlanta Falcons", "#a71930"), "BAL": ("Baltimore Ravens", "#241773"),
+    "BUF": ("Buffalo Bills", "#00338d"), "CAR": ("Carolina Panthers", "#0085ca"), "CHI": ("Chicago Bears", "#0b162a"),
+    "CIN": ("Cincinnati Bengals", "#fb4f14"), "CLE": ("Cleveland Browns", "#311d00"), "DAL": ("Dallas Cowboys", "#041e42"),
+    "DEN": ("Denver Broncos", "#fb4f14"), "DET": ("Detroit Lions", "#0076b6"), "GB": ("Green Bay Packers", "#203731"),
+    "HOU": ("Houston Texans", "#03202f"), "IND": ("Indianapolis Colts", "#002c5f"), "JAX": ("Jacksonville Jaguars", "#006778"),
+    "KC": ("Kansas City Chiefs", "#c8102e"), "LAC": ("Los Angeles Chargers", "#0080c6"), "LAR": ("Los Angeles Rams", "#003594"),
+    "LV": ("Las Vegas Raiders", "#000000"), "MIA": ("Miami Dolphins", "#008e97"), "MIN": ("Minnesota Vikings", "#4f2683"),
+    "NE": ("New England Patriots", "#002244"), "NO": ("New Orleans Saints", "#9f8958"), "NYG": ("New York Giants", "#0b2265"),
+    "NYJ": ("New York Jets", "#125740"), "PHI": ("Philadelphia Eagles", "#004c54"), "PIT": ("Pittsburgh Steelers", "#101820"),
+    "SEA": ("Seattle Seahawks", "#002244"), "SF": ("San Francisco 49ers", "#aa0000"), "TB": ("Tampa Bay Buccaneers", "#d50a0a"),
+    "TEN": ("Tennessee Titans", "#0c2340"), "WAS": ("Washington Commanders", "#5a1414"), "NFL": ("NFL", "#013369"),
+    "NCAA": ("College Football", "#3b3b3b"),
 }
-MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
-        "septembre", "octobre", "novembre", "décembre"]
-JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
 
-def fr_date(d):
-    return f"{JOURS[d.weekday()]} {d.day} {MOIS[d.month - 1]} {d.year}"
+def us_date(d):
+    return d.strftime("%A, %B ") + str(d.day) + d.strftime(", %Y")
 
 
 def e(s):
@@ -76,7 +79,7 @@ def md(text):
                 flush()
             para.append(s)
     flush()
-    return "\n".join(out)
+    return out
 
 
 def load():
@@ -85,7 +88,7 @@ def load():
         raw = f.read_text(encoding="utf-8").replace("\r\n", "\n")
         m = re.match(r"---\n(.*?)\n---\n(.*)", raw, re.S)
         if not m:
-            raise SystemExit(f"En-tête manquant dans {f.name}")
+            raise SystemExit(f"Missing front matter in {f.name}")
         meta = {}
         for ln in m.group(1).splitlines():
             if ":" in ln:
@@ -93,17 +96,17 @@ def load():
                 meta[k.strip()] = v.strip()
         for k in ("title", "description", "date", "category", "teams", "source"):
             if k not in meta:
-                raise SystemExit(f"Champ '{k}' manquant dans {f.name}")
+                raise SystemExit(f"Field '{k}' missing in {f.name}")
         meta["slug"] = f.stem
         meta["dt"] = dt.datetime.fromisoformat(meta["date"])
         meta["teams"] = [t.strip().upper() for t in meta["teams"].split(",") if t.strip()]
         for t in meta["teams"]:
             if t not in TEAMS:
-                raise SystemExit(f"Équipe inconnue '{t}' dans {f.name}")
+                raise SystemExit(f"Unknown team '{t}' in {f.name}")
         src = [x.strip() for x in meta["source"].split("|")]
         meta["src_name"], meta["src_url"] = src[0], (src[1] if len(src) > 1 else "")
-        meta["body"] = md(m.group(2))
-        meta["words"] = len(re.sub(r"<[^>]+>", " ", meta["body"]).split())
+        meta["blocks"] = md(m.group(2))
+        meta["words"] = len(re.sub(r"<[^>]+>", " ", " ".join(meta["blocks"])).split())
         arts.append(meta)
     arts.sort(key=lambda a: a["dt"], reverse=True)
     return arts
@@ -125,22 +128,43 @@ def thumb(teams, h=160, cls="thumb"):
             f'<text x="378" y="{h-18}" fill="#fff" text-anchor="end" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="34">{b}</text></svg>')
 
 
-def ago(a):
-    return fr_date(a["dt"]).capitalize()
+# ---------- monetization ----------
+
+def ads_head():
+    if not ADS:
+        return ""
+    return (f'<meta name="google-adsense-account" content="{e(ADS)}">'
+            f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={e(ADS)}" crossorigin="anonymous"></script>')
 
 
-def card(a, prefix):
-    return (f'<a class="card" href="{prefix}articles/{a["slug"]}.html" style="text-decoration:none">{thumb(a["teams"])}'
-            f'<div class="pad"><span class="chip">{e(a["category"])}</span><h3 style="margin:8px 0 6px">{e(a["title"])}</h3>'
-            f'<p style="margin:0">{e(a["description"])}</p><p class="meta" style="margin:8px 0 0">{ago(a)}</p></div></a>')
+def ad_slot():
+    if not (ADS and SLOT):
+        return ""
+    return (f'<div class="ad" aria-label="Advertisement"><ins class="adsbygoogle" data-ad-client="{e(ADS)}" data-ad-slot="{e(SLOT)}" '
+            f'data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>')
 
+
+def bet_box(prefix):
+    if not BOOKS:
+        return ""
+    offers = "".join(
+        f'<div class="offer"><b>{e(b["name"])}</b><span>{e(b.get("offer", ""))}</span>'
+        f'<a class="go" href="{e(b["url"])}" rel="sponsored nofollow noopener" target="_blank">Claim offer</a></div>' for b in BOOKS)
+    return (f'<aside class="bet" aria-label="Sportsbook offers"><div class="bh"><b>Sportsbook offers</b><span class="meta">Advertisement · affiliate links</span></div>'
+            f'<div class="offers">{offers}</div>'
+            f'<p class="rg">21+ and present in a state where sports betting is legal. Terms apply. Gambling problem? Call 1-800-GAMBLER. '
+            f'We may earn a commission if you sign up. <a href="{prefix}responsible-gambling.html">Responsible gambling</a> · '
+            f'<a href="{prefix}advertising-disclosure.html">Disclosure</a></p></aside>')
+
+
+# ---------- shared layout ----------
 
 def style_block():
     t = (ROOT / "template-home.html").read_text(encoding="utf-8")
     return t[t.index("<style>"): t.index("</style>") + 8]
 
 
-ARTICLE_CSS = """<style>
+PAGE_CSS = """<style>
 .art{max-width:760px;margin:0 auto}
 .art h1{font-size:clamp(32px,5vw,48px);margin:10px 0 12px;text-wrap:balance}
 .art .dek{font-size:19px;color:var(--mut);margin:0 0 16px}
@@ -156,72 +180,88 @@ ARTICLE_CSS = """<style>
 </style>"""
 
 
-def header(prefix):
-    return f'''<header class="plain"><nav class="nav" aria-label="Navigation principale">
+def header(prefix, current="news"):
+    cur = lambda k: ' aria-current="page"' if k == current else ""
+    return f'''<header class="plain"><nav class="nav" aria-label="Main navigation">
 <a class="logo" href="{prefix}index.html"><svg viewBox="0 0 34 22" aria-hidden="true"><ellipse cx="17" cy="11" rx="16" ry="10" fill="#8b4a22"/><path d="M8 11h18M12 8v6M15 8v6M18 8v6M21 8v6" stroke="#fff" stroke-width="1.6"/></svg>{NAME}</a>
-<div class="tabs"><a href="{prefix}index.html">Accueil</a><a href="{prefix}actualite/" aria-current="page">Actualité</a><a href="{prefix}index.html#matchs"><span class="dot"></span>Matchs &amp; live</a><a href="{prefix}index.html#pronos">Pronostics</a></div>
-<a class="fb" href="{CFG["facebook_url"]}">Notre page Facebook</a></nav></header>'''
+<div class="tabs"><a href="{prefix}index.html">Home</a><a href="{prefix}news/"{cur("news")}>News</a><a href="{prefix}index.html#games"><span class="dot"></span>Scores &amp; live</a><a href="{prefix}index.html#pickem">Pick'em</a></div>
+<a class="fb" href="{e(FB)}">Follow on Facebook</a></nav></header>'''
 
 
-def footer():
-    return f'''<footer class="band"><div class="wrap"><div><b style="font:800 22px 'Saira Condensed',sans-serif;color:#fff">{NAME}</b><br>L'actualité du football américain en français.</div>
-<div>Suivez-nous sur <a href="{CFG["facebook_url"]}" style="color:#fff">Facebook</a></div><div>© {dt.date.today().year} {NAME}</div></div></footer>'''
+def footer(prefix):
+    return f'''<footer class="band"><div class="wrap">
+<div><b style="font:800 22px 'Saira Condensed',sans-serif;color:#fff">{NAME}</b><br>Daily NFL news, scores and picks.<br>Not affiliated with the NFL or any team.</div>
+<div class="flinks"><a href="{prefix}about.html">About</a><a href="{prefix}contact.html">Contact</a><a href="{prefix}privacy.html">Privacy policy</a><a href="{prefix}terms.html">Terms</a><a href="{prefix}advertising-disclosure.html">Advertising disclosure</a><a href="{prefix}responsible-gambling.html">Responsible gambling</a><a href="{e(FB)}">Facebook</a></div>
+<div>© {dt.date.today().year} {NAME}<br>21+ for sportsbook offers · 1-800-GAMBLER</div>
+</div></footer>'''
 
 
 def head(title, desc, url, extra=""):
     return f'''<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large"><link rel="canonical" href="{url}">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="{SITE}/rss.xml">
-<meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
 <meta name="twitter:card" content="summary">
+{ads_head()}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-{extra}{style_block()}{ARTICLE_CSS}</head><body>'''
+{extra}{style_block()}{PAGE_CSS}</head><body>'''
 
+
+def card(a, prefix):
+    return (f'<a class="card" href="{prefix}articles/{a["slug"]}.html" style="text-decoration:none">{thumb(a["teams"])}'
+            f'<div class="pad"><span class="chip">{e(a["category"])}</span><h3 style="margin:8px 0 6px">{e(a["title"])}</h3>'
+            f'<p style="margin:0">{e(a["description"])}</p><p class="meta" style="margin:8px 0 0">{us_date(a["dt"])}</p></div></a>')
+
+
+# ---------- pages ----------
 
 def article_page(a, arts):
     url = f"{SITE}/articles/{a['slug']}.html"
     ld = {
         "@context": "https://schema.org", "@type": "NewsArticle", "headline": a["title"][:110],
         "description": a["description"], "datePublished": a["dt"].isoformat(), "dateModified": a["dt"].isoformat(),
-        "inLanguage": "fr", "mainEntityOfPage": url, "articleSection": a["category"], "wordCount": a["words"],
-        "author": {"@type": "Organization", "name": NAME, "url": SITE + "/"},
+        "inLanguage": "en-US", "mainEntityOfPage": url, "articleSection": a["category"], "wordCount": a["words"],
+        "author": {"@type": "Organization", "name": f"{NAME} Staff", "url": SITE + "/about.html"},
         "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"},
-        "keywords": ", ".join(["NFL", "football américain"] + [TEAMS[t][0] for t in a["teams"] if t != "NFL"]),
+        "keywords": ", ".join(["NFL", "football"] + [TEAMS[t][0] for t in a["teams"] if t not in ("NFL",)]),
     }
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
-        {"@type": "ListItem", "position": 2, "name": "Actualité", "item": SITE + "/actualite/"},
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "News", "item": SITE + "/news/"},
         {"@type": "ListItem", "position": 3, "name": a["title"], "item": url}]}
     extra = (f'<meta property="og:type" content="article"><meta property="article:published_time" content="{a["dt"].isoformat()}">'
              f'<meta property="article:section" content="{e(a["category"])}">'
              f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
              f'<script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>')
+    blocks = list(a["blocks"])
+    if len(blocks) > 4:                       # one in-article ad after the third block
+        blocks.insert(3, ad_slot())
     related = [x for x in arts if x is not a][:3]
-    src = (f'Source : <a href="{e(a["src_url"])}" rel="noopener nofollow">{e(a["src_name"])}</a>'
-           if a["src_url"] else f'Source : {e(a["src_name"])}')
+    src = (f'Source: <a href="{e(a["src_url"])}" rel="noopener nofollow">{e(a["src_name"])}</a>'
+           if a["src_url"] else f'Source: {e(a["src_name"])}')
     return (head(f'{a["title"]} | {NAME}', a["description"], url, extra) + header("../") +
             f'''<main class="band"><article class="art">
-<p class="crumb"><a href="../index.html">Accueil</a> › <a href="../actualite/">Actualité</a> › {e(a["category"])}</p>
+<p class="crumb"><a href="../index.html">Home</a> › <a href="../news/">News</a> › {e(a["category"])}</p>
 <span class="chip">{e(a["category"])}</span>
 <h1>{e(a["title"])}</h1><p class="dek">{e(a["description"])}</p>
-<p class="meta">Par la rédaction {NAME} · <time datetime="{a["dt"].isoformat()}">{ago(a)}</time> · {max(1, round(a["words"] / 220))} min de lecture</p>
+<p class="meta">By {NAME} Staff · <time datetime="{a["dt"].isoformat()}">{us_date(a["dt"])}</time> · {max(1, round(a["words"] / 230))} min read</p>
 <div class="hero">{thumb(a["teams"], 220, "")}</div>
-<div class="body">{a["body"]}</div>
-<p class="src">{src}. Article rédigé en français par {NAME} à partir de cette information.</p>
+<div class="body">{"".join(blocks)}</div>
+<p class="src">{src}. Written by the {NAME} staff based on this reporting.</p>
+{bet_box("../")}
 </article>
-<section class="wrap" style="margin-top:40px"><h2>À lire aussi</h2><div class="grid g3">{"".join(card(x, "../") for x in related)}</div></section>
-</main>{footer()}</body></html>''')
+<section class="wrap" style="margin-top:40px"><h2>Read next</h2><div class="grid g3">{"".join(card(x, "../") for x in related)}</div></section>
+</main>{footer("../")}</body></html>''')
 
 
 def list_page(arts):
-    url = f"{SITE}/actualite/"
-    return (head(f"Actualité NFL et football américain | {NAME}",
-                 "Toutes les actualités NFL en français : transferts, blessures, résultats et analyses.", url) +
+    url = f"{SITE}/news/"
+    return (head(f"NFL News Today | {NAME}", "The latest NFL news: trades, injuries, signings, results and analysis, updated daily.", url) +
             header("../") +
-            f'<main class="band"><div class="wrap"><h1 style="font-size:clamp(32px,5vw,48px);margin:0 0 20px">Actualité du football américain</h1>'
-            f'<div class="grid g3">{"".join(card(a, "../") for a in arts)}</div></div></main>{footer()}</body></html>')
+            f'<main class="band"><div class="wrap"><h1 style="font-size:clamp(32px,5vw,48px);margin:0 0 20px">NFL news</h1>'
+            f'{ad_slot()}<div class="grid g3">{"".join(card(a, "../") for a in arts)}</div></div></main>{footer("../")}</body></html>')
 
 
 def home(arts):
@@ -232,31 +272,107 @@ def home(arts):
         a = lead[0]
         lead_html = (f'<a class="card" href="articles/{a["slug"]}.html" style="text-decoration:none">{thumb(a["teams"], 260)}'
                      f'<div class="pad"><span class="chip">{e(a["category"])}</span><h3 style="font-size:30px;margin:8px 0">{e(a["title"])}</h3>'
-                     f'<p style="margin:0">{e(a["description"])}</p><p class="meta" style="margin:8px 0 0">{ago(a)}</p></div></a>')
+                     f'<p style="margin:0">{e(a["description"])}</p><p class="meta" style="margin:8px 0 0">{us_date(a["dt"])}</p></div></a>')
         lead_html += '<div class="side">' + "".join(
             f'<a class="card" href="articles/{x["slug"]}.html" style="text-decoration:none">{thumb(x["teams"])}'
             f'<div class="pad" style="padding:10px 12px"><span class="chip">{e(x["category"])}</span>'
-            f'<div style="font-weight:700;margin-top:4px">{e(x["title"])}</div><div class="meta">{ago(x)}</div></div></a>' for x in side) + "</div>"
-    news = "".join(card(a, "") for a in rest) or '<p class="meta">Les prochains articles arrivent bientôt.</p>'
-    upd = fr_date(arts[0]["dt"]) if arts else fr_date(dt.date.today())
-    return (t.replace("{{SITE}}", SITE).replace("{{LEAD}}", lead_html).replace("{{NEWS}}", news)
-             .replace("{{UPDATED}}", upd).replace('href="https://www.facebook.com/"', f'href="{CFG["facebook_url"]}"'))
+            f'<div style="font-weight:700;margin-top:4px">{e(x["title"])}</div><div class="meta">{us_date(x["dt"])}</div></div></a>' for x in side) + "</div>"
+    news = "".join(card(a, "") for a in rest) or '<p class="meta">More stories are on the way.</p>'
+    upd = us_date(arts[0]["dt"]) if arts else us_date(dt.date.today())
+    rep = {"{{SITE}}": SITE, "{{LEAD}}": lead_html, "{{NEWS}}": news, "{{UPDATED}}": upd, "{{ADS_HEAD}}": ads_head(),
+           "{{AD_SLOT}}": ad_slot(), "{{BET}}": bet_box(""), "{{FOOTER}}": footer(""), "{{FACEBOOK}}": e(FB)}
+    for k, v in rep.items():
+        t = t.replace(k, v)
+    return t
 
 
-def sitemaps(arts):
+CONTACT = CFG.get("contact_email", "").strip()
+LEGAL = {
+    "about": ("About us", "Who we are and how we cover the NFL.", [
+        f"{NAME} is an independent football site covering the NFL every day: news, injuries, trades and signings, game previews and results, plus a free weekly pick'em contest.",
+        "## How we work",
+        "Our staff follows the main league and team news sources throughout the day. Every article is written in our own words, checked against the original reporting, and links to its source at the bottom of the page.",
+        "We are not affiliated with the National Football League, its teams or players. Team names are used only to report the news.",
+        "## Follow us",
+        f"We also post football videos and highlights on our [Facebook page]({FB}).",
+    ]),
+    "contact": ("Contact", "How to reach the Gridiron Zone team.", [
+        (f"Questions, corrections or partnership requests: email us at **{CONTACT}**." if CONTACT else
+         f"Questions, corrections or partnership requests: send us a message on our [Facebook page]({FB})."),
+        "If you spot an error in an article, tell us which page and what needs fixing. We correct mistakes quickly and note significant corrections in the article.",
+    ]),
+    "privacy": ("Privacy policy", "How Gridiron Zone handles your data, cookies and advertising.", [
+        f"Last updated: {us_date(dt.date.today())}.",
+        "## Information we collect",
+        "We do not ask you to create an account. Pick'em selections are stored only in your own browser (local storage) and never sent to us.",
+        "## Cookies and advertising",
+        "This site uses Google AdSense to show ads. Google and its partners use cookies to serve ads based on your prior visits to this and other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visits to this site and/or other sites on the Internet.",
+        "You can opt out of personalized advertising by visiting [Google Ads Settings](https://adssettings.google.com/). You can also opt out of some third-party vendors' use of cookies for personalized advertising at [aboutads.info](https://www.aboutads.info/choices/).",
+        "Learn how Google uses information from sites that use its services at [Google's partner sites page](https://policies.google.com/technologies/partner-sites).",
+        "## Affiliate links",
+        "Some links on this site are affiliate links to sportsbooks. If you click one, the partner may set a cookie to track the referral. See our advertising disclosure.",
+        "## Your choices and rights",
+        "You can block or delete cookies in your browser settings. California residents may request information about, or deletion of, personal data under the CCPA by contacting us.",
+        "## Children",
+        "This site is not directed to children under 13, and sportsbook offers are only for adults 21 and older.",
+        "## Contact",
+        "Questions about this policy can be sent through our contact page.",
+    ]),
+    "terms": ("Terms of use", "Rules for using Gridiron Zone and its free pick'em contest.", [
+        f"By using {NAME} you agree to these terms.",
+        "## Content",
+        "Articles are for information and entertainment. We work to be accurate but cannot guarantee that every detail is complete or current.",
+        "## Pick'em contest",
+        "The pick'em contest is free to play, has no entry fee and no cash prizes. Points are for fun and bragging rights only.",
+        "## Third-party links and ads",
+        "We are not responsible for the content, offers or practices of third-party websites, advertisers or sportsbooks linked from this site.",
+        "## Trademarks",
+        "NFL and team names are trademarks of their respective owners and are used here only to identify the teams in news coverage.",
+    ]),
+    "advertising-disclosure": ("Advertising disclosure", "How Gridiron Zone makes money.", [
+        f"{NAME} is free to read. We pay for it with advertising.",
+        "- **Display ads** are served by Google AdSense.",
+        "- **Sportsbook offers** are affiliate links. If you sign up through one of them, we may earn a commission at no extra cost to you.",
+        "Advertisers never decide what we write. Sportsbook offers are always labeled as advertisements and are kept separate from our news coverage.",
+        "Sportsbook offers are only for people 21 and older who are located in a state where online sports betting is legal.",
+    ]),
+    "responsible-gambling": ("Responsible gambling", "Play responsibly: help and resources.", [
+        "Sports betting should be entertainment, never a way to make money or solve financial problems.",
+        "- You must be 21 or older and located in a state where sports betting is legal.",
+        "- Set a budget before you bet and stick to it.",
+        "- Never chase losses or bet money you need for bills.",
+        "- Take breaks, and use the deposit limits and self-exclusion tools sportsbooks offer.",
+        "## Get help",
+        "If gambling is causing problems for you or someone you know, free and confidential help is available 24/7:",
+        "- **1-800-GAMBLER** (1-800-426-2537)",
+        "- National Council on Problem Gambling: [ncpgambling.org](https://www.ncpgambling.org/)",
+    ]),
+}
+
+
+def legal_page(slug, title, desc, paras):
+    url = f"{SITE}/{slug}.html"
+    body = "".join(md("\n\n".join(paras)))
+    return (head(f"{title} | {NAME}", desc, url) + header("", current="") +
+            f'<main class="band"><article class="art"><h1>{e(title)}</h1><div class="body">{body}</div></article></main>{footer("")}</body></html>')
+
+
+def feeds(arts):
     now = dt.datetime.now(dt.timezone.utc)
-    urls = [(SITE + "/", arts[0]["dt"] if arts else now), (SITE + "/actualite/", arts[0]["dt"] if arts else now)]
+    last = arts[0]["dt"] if arts else now
+    urls = [(SITE + "/", last), (SITE + "/news/", last)]
     urls += [(f"{SITE}/articles/{a['slug']}.html", a["dt"]) for a in arts]
+    urls += [(f"{SITE}/{k}.html", None) for k in LEGAL]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-        f"  <url><loc>{e(u)}</loc><lastmod>{d.isoformat()}</lastmod></url>\n" for u, d in urls) + "</urlset>\n"
+        f"  <url><loc>{e(u)}</loc>{f'<lastmod>{d.isoformat()}</lastmod>' if d else ''}</url>\n" for u, d in urls) + "</urlset>\n"
     recent = [a for a in arts if (now - a["dt"]).total_seconds() < 2 * 86400] or arts[:5]
     news = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n' + "".join(
                 f"  <url><loc>{SITE}/articles/{a['slug']}.html</loc><news:news><news:publication><news:name>{NAME}</news:name>"
-                f"<news:language>fr</news:language></news:publication><news:publication_date>{a['dt'].isoformat()}</news:publication_date>"
+                f"<news:language>en</news:language></news:publication><news:publication_date>{a['dt'].isoformat()}</news:publication_date>"
                 f"<news:title>{e(a['title'])}</news:title></news:news></url>\n" for a in recent) + "</urlset>\n")
     rss = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
-           f"<title>{NAME}</title><link>{SITE}/</link><description>Actualité du football américain en français</description><language>fr</language>\n" +
+           f"<title>{NAME}</title><link>{SITE}/</link><description>Daily NFL news, scores and picks</description><language>en-us</language>\n" +
            "".join(f"<item><title>{e(a['title'])}</title><link>{SITE}/articles/{a['slug']}.html</link><guid>{SITE}/articles/{a['slug']}.html</guid>"
                    f"<pubDate>{a['dt'].strftime('%a, %d %b %Y %H:%M:%S %z')}</pubDate><description>{e(a['description'])}</description></item>\n" for a in arts[:30]) +
            "</channel></rss>\n")
@@ -264,23 +380,34 @@ def sitemaps(arts):
     return sm, news, rss, robots
 
 
+def write(rel, text):
+    p = ROOT / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8", newline="\n")
+
+
 def main():
     arts = load()
-    (ROOT / "articles").mkdir(exist_ok=True)
-    (ROOT / "actualite").mkdir(exist_ok=True)
-    for old in (ROOT / "articles").glob("*.html"):
-        old.unlink()
+    shutil.rmtree(ROOT / "articles", ignore_errors=True)
+    shutil.rmtree(ROOT / "actualite", ignore_errors=True)
     for a in arts:
-        (ROOT / "articles" / f"{a['slug']}.html").write_text(article_page(a, arts), encoding="utf-8")
-    (ROOT / "actualite" / "index.html").write_text(list_page(arts), encoding="utf-8")
-    (ROOT / "index.html").write_text(home(arts), encoding="utf-8")
-    sm, news, rss, robots = sitemaps(arts)
-    (ROOT / "sitemap.xml").write_text(sm, encoding="utf-8")
-    (ROOT / "news-sitemap.xml").write_text(news, encoding="utf-8")
-    (ROOT / "rss.xml").write_text(rss, encoding="utf-8")
-    (ROOT / "robots.txt").write_text(robots, encoding="utf-8")
-    (ROOT / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"OK : {len(arts)} article(s) générés.")
+        write(f"articles/{a['slug']}.html", article_page(a, arts))
+    write("news/index.html", list_page(arts))
+    write("index.html", home(arts))
+    for slug, (title, desc, paras) in LEGAL.items():
+        write(f"{slug}.html", legal_page(slug, title, desc, paras))
+    sm, news, rss, robots = feeds(arts)
+    write("sitemap.xml", sm)
+    write("news-sitemap.xml", news)
+    write("rss.xml", rss)
+    write("robots.txt", robots)
+    write(".nojekyll", "")
+    pub = ADS.replace("ca-", "")
+    if pub:
+        write("ads.txt", f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n")
+    elif (ROOT / "ads.txt").exists():
+        (ROOT / "ads.txt").unlink()
+    print(f"OK: built {len(arts)} article(s).")
 
 
 if __name__ == "__main__":
