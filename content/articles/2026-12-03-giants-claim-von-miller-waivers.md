@@ -5,6 +5,11 @@ date: 2026-12-03T16:30:00-05:00
 category: Transactions
 teams: NYG, DAL
 source: Cowboys Wire (Yahoo Sports) | https://sports.yahoo.com/nfl/articles/giants-claim-von-miller-cowboys-012547337.html
+image: https://upload.wikimedia.org/wikipedia/commons/9/99/Von_Miller_%28Broncos%29.JPG
+image_alt: Von Miller during his time with the Denver Broncos
+image_credit: Jeffrey Beall / Wikimedia Commons
+image_credit_url: https://commons.wikimedia.org/wiki/File:Von_Miller_(Broncos).JPG
+image_license: CC BY-SA 3.0
 ---
 The New York Giants have claimed veteran pass rusher Von Miller off waivers, one day after the Dallas Cowboys cut him loose. Miller will not leave the NFC East, and the Giants will see his old team again in Week 17.
 

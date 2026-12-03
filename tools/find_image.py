@@ -25,8 +25,18 @@ OK_LICENSE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? ?[\d.]*)", re.I)
 
 
 def get(url, headers=None):
-    req = urllib.request.Request(url, headers={**UA, **(headers or {})})
-    return json.loads(urllib.request.urlopen(req, timeout=30).read())
+    """GET JSON, retrying on rate limits (HTTP 429) and temporary server errors."""
+    import time
+    import urllib.error
+    for wait in (5, 15, 30, 60, None):
+        try:
+            req = urllib.request.Request(url, headers={**UA, **(headers or {})})
+            return json.loads(urllib.request.urlopen(req, timeout=30).read())
+        except urllib.error.HTTPError as err:
+            if wait is None or err.code not in (429, 500, 502, 503, 504):
+                raise
+            retry = err.headers.get("Retry-After", "")
+            time.sleep(int(retry) if retry.isdigit() and int(retry) <= 120 else wait)
 
 
 def strip(t):
