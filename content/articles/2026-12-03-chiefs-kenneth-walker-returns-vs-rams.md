@@ -5,6 +5,11 @@ date: 2026-12-03T08:00:00-05:00
 category: Injuries
 teams: KC, LAR
 source: KCTV5 | https://www.kctv5.com/2026/11/30/walker-listed-full-participant-chiefs-prep-rams/
+image: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Kenneth_Walker_III_being_interviewed_by_Time2Football_2026.png/1280px-Kenneth_Walker_III_being_interviewed_by_Time2Football_2026.png
+image_alt: Running back Kenneth Walker III during an interview in 2026
+image_credit: Time2Football / Wikimedia Commons
+image_credit_url: https://commons.wikimedia.org/wiki/File:Kenneth_Walker_III_being_interviewed_by_Time2Football_2026.png
+image_license: CC BY 4.0
 ---
 The Kansas City Chiefs are getting their top running back back at the right time. Kenneth Walker III, who missed the last three games with a groin injury, is on track to play Thursday night against the Los Angeles Rams.
 

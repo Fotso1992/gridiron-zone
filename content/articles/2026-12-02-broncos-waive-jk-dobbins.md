@@ -5,6 +5,11 @@ date: 2026-12-02T19:30:00-05:00
 category: Transactions
 teams: DEN, NFL
 source: ESPN | https://www.espn.com/nfl/story/_/id/50666481/broncos-rb-jk-dobbins-process-parting-ways
+image: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/J._K._Dobbins_2021.jpg/1280px-J._K._Dobbins_2021.jpg
+image_alt: J.K. Dobbins carries the ball in a 2021 preseason game
+image_credit: All-Pro Reels / Wikimedia Commons
+image_credit_url: https://commons.wikimedia.org/wiki/File:J._K._Dobbins_2021.jpg
+image_license: CC BY-SA 2.0
 ---
 The J.K. Dobbins era in Denver is over. The Broncos waived the veteran running back on Wednesday, one week after Sean Payton suspended him for a game.
 

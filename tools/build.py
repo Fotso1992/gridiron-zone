@@ -105,11 +105,35 @@ def load():
                 raise SystemExit(f"Unknown team '{t}' in {f.name}")
         src = [x.strip() for x in meta["source"].split("|")]
         meta["src_name"], meta["src_url"] = src[0], (src[1] if len(src) > 1 else "")
+        if meta.get("image"):
+            meta["image"] = meta["image"].split("?")[0]
+            if not meta["image"].startswith("https://"):
+                raise SystemExit(f"image must be an https URL in {f.name}")
+            if not meta.get("image_credit"):
+                raise SystemExit(f"image_credit is required with image in {f.name}")
         meta["blocks"] = md(m.group(2))
         meta["words"] = len(re.sub(r"<[^>]+>", " ", " ".join(meta["blocks"])).split())
         arts.append(meta)
     arts.sort(key=lambda a: a["dt"], reverse=True)
     return arts
+
+
+def pic(a, h=160, cls="thumb"):
+    """Real photo when the article has one, otherwise the drawn team graphic."""
+    if a.get("image"):
+        return (f'<img class="{cls}" src="{e(a["image"])}" alt="{e(a.get("image_alt") or a["title"])}" '
+                f'loading="lazy" decoding="async" referrerpolicy="no-referrer">')
+    return thumb(a["teams"], h, cls)
+
+
+def credit(a):
+    if not a.get("image"):
+        return ""
+    who = e(a.get("image_credit", ""))
+    if a.get("image_credit_url"):
+        who = f'<a href="{e(a["image_credit_url"])}" rel="noopener nofollow">{who}</a>'
+    lic = f', {e(a["image_license"])}' if a.get("image_license") else ""
+    return f'<figcaption class="meta">Photo: {who}{lic}</figcaption>'
 
 
 def thumb(teams, h=160, cls="thumb"):
@@ -168,8 +192,11 @@ PAGE_CSS = """<style>
 .art{max-width:760px;margin:0 auto}
 .art h1{font-size:clamp(32px,5vw,48px);margin:10px 0 12px;text-wrap:balance}
 .art .dek{font-size:19px;color:var(--mut);margin:0 0 16px}
-.art .hero{border-radius:12px;overflow:hidden;margin:18px 0}
-.art .hero svg{display:block;width:100%;height:auto}
+.art .hero{margin:18px 0}
+.art .hero svg,.art .hero img{display:block;width:100%;height:auto;border-radius:12px}
+.art .hero img{aspect-ratio:16/9;object-fit:cover;background:#0f6a34}
+.art .hero figcaption{margin-top:6px}
+.art .hero figcaption a{color:inherit}
 .art .body h2{font-size:28px;margin:28px 0 8px}
 .art .body p,.art .body li{font-size:17px}
 .art .body a{color:light-dark(var(--turf),#7fd59d)}
@@ -196,21 +223,21 @@ def footer(prefix):
 </div></footer>'''
 
 
-def head(title, desc, url, extra=""):
+def head(title, desc, url, extra="", image=""):
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large"><link rel="canonical" href="{url}">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="{SITE}/rss.xml">
 <meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
-<meta name="twitter:card" content="summary">
+{f'<meta property="og:image" content="{e(image)}"><meta name="twitter:card" content="summary_large_image">' if image else '<meta name="twitter:card" content="summary">'}
 {ads_head()}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 {extra}{style_block()}{PAGE_CSS}</head><body>'''
 
 
 def card(a, prefix):
-    return (f'<a class="card" href="{prefix}articles/{a["slug"]}.html" style="text-decoration:none">{thumb(a["teams"])}'
+    return (f'<a class="card" href="{prefix}articles/{a["slug"]}.html" style="text-decoration:none">{pic(a)}'
             f'<div class="pad"><span class="chip">{e(a["category"])}</span><h3 style="margin:8px 0 6px">{e(a["title"])}</h3>'
             f'<p style="margin:0">{e(a["description"])}</p><p class="meta" style="margin:8px 0 0">{us_date(a["dt"])}</p></div></a>')
 
@@ -225,6 +252,7 @@ def article_page(a, arts):
         "inLanguage": "en-US", "mainEntityOfPage": url, "articleSection": a["category"], "wordCount": a["words"],
         "author": {"@type": "Organization", "name": f"{NAME} Staff", "url": SITE + "/about.html"},
         "publisher": {"@type": "Organization", "name": NAME, "url": SITE + "/"},
+        **({"image": [a["image"]]} if a.get("image") else {}),
         "keywords": ", ".join(["NFL", "football"] + [TEAMS[t][0] for t in a["teams"] if t not in ("NFL",)]),
     }
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -241,13 +269,13 @@ def article_page(a, arts):
     related = [x for x in arts if x is not a][:3]
     src = (f'Source: <a href="{e(a["src_url"])}" rel="noopener nofollow">{e(a["src_name"])}</a>'
            if a["src_url"] else f'Source: {e(a["src_name"])}')
-    return (head(f'{a["title"]} | {NAME}', a["description"], url, extra) + header("../") +
+    return (head(f'{a["title"]} | {NAME}', a["description"], url, extra, a.get("image", "")) + header("../") +
             f'''<main class="band"><article class="art">
 <p class="crumb"><a href="../index.html">Home</a> › <a href="../news/">News</a> › {e(a["category"])}</p>
 <span class="chip">{e(a["category"])}</span>
 <h1>{e(a["title"])}</h1><p class="dek">{e(a["description"])}</p>
 <p class="meta">By {NAME} Staff · <time datetime="{a["dt"].isoformat()}">{us_date(a["dt"])}</time> · {max(1, round(a["words"] / 230))} min read</p>
-<div class="hero">{thumb(a["teams"], 220, "")}</div>
+<figure class="hero">{pic(a, 220, "")}{credit(a)}</figure>
 <div class="body">{"".join(blocks)}</div>
 <p class="src">{src}. Written by the {NAME} staff based on this reporting.</p>
 {bet_box("../")}
@@ -270,11 +298,11 @@ def home(arts):
     lead_html = ""
     if lead:
         a = lead[0]
-        lead_html = (f'<a class="card" href="articles/{a["slug"]}.html" style="text-decoration:none">{thumb(a["teams"], 260)}'
+        lead_html = (f'<a class="card" href="articles/{a["slug"]}.html" style="text-decoration:none">{pic(a, 260)}'
                      f'<div class="pad"><span class="chip">{e(a["category"])}</span><h3 style="font-size:30px;margin:8px 0">{e(a["title"])}</h3>'
                      f'<p style="margin:0">{e(a["description"])}</p><p class="meta" style="margin:8px 0 0">{us_date(a["dt"])}</p></div></a>')
         lead_html += '<div class="side">' + "".join(
-            f'<a class="card" href="articles/{x["slug"]}.html" style="text-decoration:none">{thumb(x["teams"])}'
+            f'<a class="card" href="articles/{x["slug"]}.html" style="text-decoration:none">{pic(x)}'
             f'<div class="pad" style="padding:10px 12px"><span class="chip">{e(x["category"])}</span>'
             f'<div style="font-weight:700;margin-top:4px">{e(x["title"])}</div><div class="meta">{us_date(x["dt"])}</div></div></a>' for x in side) + "</div>"
     news = "".join(card(a, "") for a in rest) or '<p class="meta">More stories are on the way.</p>'

@@ -20,6 +20,7 @@ The home page layout lives in `template-home.html`. Legal page text lives in `LE
 4. For each story, read at least one reliable source (ESPN, NFL.com, team sites, AP, major US outlets) with WebSearch / WebFetch. Only write facts confirmed in the source. Never invent numbers, quotes, records or results. If unsure, leave it out.
 5. Write the article in English, fully in your own words (no copying sentences; short quotes only, attributed).
 6. Create `content/articles/YYYY-MM-DD-short-slug.md` (lowercase, hyphens).
+   Add a photo: run `python tools/find_image.py "Full Player Name"` (or the coach, team + "stadium", etc.). Pick a candidate that really shows the person or place in the story, copy its `image`, `image_credit`, `image_credit_url`, `image_license` lines into the front matter, and write your own short, accurate `image_alt`. If nothing fits, try `python tools/find_image.py "american football" --generic`. If still nothing, leave the image fields out (a team graphic is shown instead). Never use photos from news sites, Google Images or social media: only what `find_image.py` returns.
 7. Run `python tools/fetch_news.py --mark "Exact feed title"` for each story covered.
 8. Run `python tools/build.py`, then `git add -A && git commit -m "Article: <title>" && git push origin main`.
 
@@ -33,6 +34,11 @@ date: 2026-12-03T18:00:00-05:00
 category: Transactions | Injuries | Game Recap | Analysis | Playoffs | Coaching | College | Draft
 teams: KC, LAR        (1 or 2 codes: ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS NFL NCAA)
 source: Outlet name | https://source-url
+image: https://upload.wikimedia.org/...        (optional, from tools/find_image.py)
+image_alt: What the photo shows, in a short sentence
+image_credit: Author / Wikimedia Commons
+image_credit_url: https://commons.wikimedia.org/wiki/File:...
+image_license: CC BY-SA 2.0
 ---
 Two-sentence lede with the news up front.
 

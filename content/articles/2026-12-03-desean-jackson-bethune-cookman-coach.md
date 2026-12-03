@@ -5,6 +5,11 @@ date: 2026-12-03T11:00:00-05:00
 category: College
 teams: NCAA, PHI
 source: Bethune-Cookman Athletics | https://bcuathletics.com/news/2026/12/2/bethune-cookman-university-names-desean-jackson-head-football-coach.aspx
+image: https://upload.wikimedia.org/wikipedia/commons/1/1e/DeSean_Jackson_2014_Pro_Bowl.jpg
+image_alt: DeSean Jackson leaps for a touchdown catch during the 2014 Pro Bowl
+image_credit: Lance Cpl. Matthew Bragg / Wikimedia Commons
+image_credit_url: https://commons.wikimedia.org/wiki/File:DeSean_Jackson_2014_Pro_Bowl.jpg
+image_license: Public domain
 ---
 DeSean Jackson's coaching career is taking him to Florida. Bethune-Cookman officially named the former NFL Pro Bowl receiver its head football coach on Thursday.
 
