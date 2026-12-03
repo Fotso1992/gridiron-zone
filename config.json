@@ -7,5 +7,7 @@
   "adsense_slot": "",
   "sportsbooks": [],
   "google_news_rss": "https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFp1ZEdvU0FtVnVHZ0pWVXlnQVAB/sections/CAQiQkNCQVNLd29JTDIwdk1EWnVkR29TQW1WdUdnSlZVeUlPQ0FRYUNnb0lMMjB2TURVNWVXb3FCd29GRWdOT1Jrd29BQSoqCAAqJggKIiBDQkFTRWdvSUwyMHZNRFp1ZEdvU0FtVnVHZ0pWVXlnQVABUAE?hl=en-US&gl=US&ceid=US:en",
-  "max_articles_per_day": 5
+  "max_articles_per_day": 5,
+  "supabase_url": "",
+  "supabase_anon_key": ""
 }

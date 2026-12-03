@@ -133,6 +133,23 @@ img.thumb{object-fit:cover;background:#0f6a34}
 .exact input{width:64px;height:44px;font:600 16px Inter,sans-serif;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .save{min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--turf);color:#fff;font-weight:700}
 .toast{font-size:14px;color:light-dark(var(--turf),#7fd59d);margin-left:10px}
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 14px}
+.acct button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+dialog.su{width:min(460px,calc(100vw - 32px));border:0;border-radius:16px;padding:0;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+dialog.su::backdrop{background:rgba(8,12,9,.6)}
+.su .top{background:var(--turf);color:#fff;padding:18px 20px}
+.su .top h3{font-size:28px}
+.su .top p{margin:6px 0 0;font-size:15px;color:#e3f2e8}
+.su form,.su .done{padding:18px 20px;display:grid;gap:12px}
+.su label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.su input[type=email],.su input[type=text]{height:48px;padding:0 12px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.su .ck{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.su .ck input{width:20px;height:20px;margin-top:2px;flex:none}
+.su .ck a{color:light-dark(var(--turf),#7fd59d)}
+.su .row2{display:flex;gap:10px;flex-wrap:wrap}
+.su .row2 .save{flex:1}
+.su .ghost{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+.su .err{color:#c0392b;font-size:14px;min-height:1em;margin:0}
 .res{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
 .res b{white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -226,6 +243,7 @@ footer a{color:#fff}
   <div class="rules"><span>Correct winner <b>+3 pts</b></span><span>Margin within 7 <b>+2 pts</b></span><span>Exact score <b>+5 pts</b></span><span>Picks lock at kickoff</span><span>Free to play</span></div>
   <div class="pgrid">
     <div>
+      <p class="acct" id="acct">Playing as a guest. Picks are kept on this device until you sign up.</p>
       <div id="picks"></div>
       <button class="save" id="save">Save my picks</button><span class="toast" id="toast" role="status"></span>
       <h3 style="margin:30px 0 6px">My points · Week 13</h3>
@@ -240,8 +258,23 @@ footer a{color:#fff}
 </div></section>
 </main>
 
+<dialog class="su" id="signup" aria-labelledby="su-t">
+  <div class="top"><h3 id="su-t">Lock in your picks</h3><p>Create your free account to save your picks and climb the season leaderboard.</p></div>
+  <form id="su-form" novalidate>
+    <label>Email<input type="email" id="su-email" autocomplete="email" required placeholder="you@example.com"></label>
+    <label>Leaderboard name<input type="text" id="su-name" autocomplete="nickname" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_. -]{3,20}" placeholder="BlitzKing22"></label>
+    <label class="ck"><input type="checkbox" id="su-news"><span>Email me weekly pick reminders and NFL news (optional, unsubscribe anytime)</span></label>
+    <label class="ck"><input type="checkbox" id="su-terms" required><span>I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy policy</a></span></label>
+    <p class="err" id="su-err" role="alert"></p>
+    <div class="row2"><button class="save" type="submit" id="su-go">Send my sign-in link</button><button class="ghost" type="button" id="su-later">Later</button></div>
+  </form>
+  <div class="done" id="su-done" hidden><p id="su-msg"></p><button class="save" type="button" id="su-ok">Got it</button></div>
+</dialog>
+
 {{FOOTER}}
 
+<script>window.GZ_CONFIG={{GZ_CONFIG}};</script>
+{{SUPABASE_SCRIPT}}
 <script>
 {
 const T={KC:['Chiefs','#c8102e'],BUF:['Bills','#00338d'],PHI:['Eagles','#004c54'],DAL:['Cowboys','#041e42'],SF:['49ers','#aa0000'],DET:['Lions','#0076b6'],BAL:['Ravens','#241773'],CIN:['Bengals','#fb4f14'],GB:['Packers','#203731'],CHI:['Bears','#0b162a'],MIA:['Dolphins','#008e97'],NYJ:['Jets','#125740'],LAR:['Rams','#003594'],SEA:['Seahawks','#002244'],HOU:['Texans','#03202f'],PIT:['Steelers','#101820']};
@@ -308,8 +341,45 @@ const fin=M.filter(m=>m.st==='final');const myWeek=fin.reduce((t,m)=>t+pts(m,DEM
 document.getElementById('mine').innerHTML=fin.map(m=>{const p=DEMO[m.id],n=pts(m,p);return `<div class="res"><span>${T[m.a][0]} ${m.s[0]} – ${m.s[1]} ${T[m.hm][0]}<br><span class="meta">My pick: ${T[p.w][0]} (${p.a}-${p.h})</span></span><b>${n?'+'+n:'0'} pt${n>1?'s':''}</b></div>`}).join('')+`<div class="res"><b>Week 13 total</b><b>${myWeek} pts</b></div>`;
 const rows=[...RK,['You',97+myWeek,30]].sort((x,y)=>y[1]-x[1]);
 document.getElementById('rank').innerHTML=rows.map((r,i)=>`<tr class="${r[0]==='You'?'me':''}${i===0?' p1':''}"><td class="rank">${i+1}</td><td>${esc(r[0])}</td><td class="n">${r[2]}</td><td class="n"><b>${r[1]}</b></td></tr>`).join('');
-document.getElementById('save').addEventListener('click',()=>{for(const m of M.filter(m=>m.st==='soon')){const a=document.getElementById('ea'+m.id),h=document.getElementById('eh'+m.id);const va=parseInt(a.value,10),vh=parseInt(h.value,10);if(!isNaN(va)&&!isNaN(vh)){(P[m.id]=P[m.id]||{}).a=va;P[m.id].h=vh}}
- const n=Object.values(P).filter(p=>p.w).length;try{localStorage.setItem('gz-picks',JSON.stringify(P))}catch(e){}document.getElementById('toast').textContent=n?`${n} pick${n>1?'s':''} saved on this device.`:'Pick at least one winner.'});
+/* accounts (Supabase email sign-in) */
+const CFGJ=window.GZ_CONFIG||{};const WEEK=14;
+const sb=(CFGJ.supabaseUrl&&CFGJ.supabaseKey&&window.supabase)?window.supabase.createClient(CFGJ.supabaseUrl,CFGJ.supabaseKey,{auth:{flowType:'pkce',persistSession:true,detectSessionInUrl:true}}):null;
+let user=null;
+const dlg=document.getElementById('signup'),toast=document.getElementById('toast'),acct=document.getElementById('acct');
+const gameId=m=>`2026-w${WEEK}-${m.a}-${m.hm}`;
+const nameOf=u=>(u&&u.user_metadata&&u.user_metadata.username)||(u&&u.email?u.email.split('@')[0]:'');
+const showAcct=()=>{if(user){acct.innerHTML=`Signed in as <b>${esc(nameOf(user))}</b>. Your picks are saved to your account. <button type="button" id="out">Sign out</button>`;document.getElementById('out').onclick=async()=>{await sb.auth.signOut();user=null;showAcct()}}else acct.textContent='Playing as a guest. Picks are kept on this device until you sign up.'};
+const readScores=()=>{for(const m of M.filter(m=>m.st==='soon')){const a=document.getElementById('ea'+m.id),h=document.getElementById('eh'+m.id);if(!a||!h)continue;const va=parseInt(a.value,10),vh=parseInt(h.value,10);if(!isNaN(va)&&!isNaN(vh)){(P[m.id]=P[m.id]||{}).a=va;P[m.id].h=vh}}};
+const keep=()=>{try{localStorage.setItem('gz-picks',JSON.stringify(P))}catch(e){}};
+const sync=async()=>{if(!sb||!user)return false;const md=user.user_metadata||{};
+ const pr=await sb.from('profiles').upsert({id:user.id,username:nameOf(user),newsletter:!!md.newsletter},{onConflict:'id'});
+ if(pr.error&&pr.error.code==='23505'){toast.textContent='That leaderboard name is taken. Sign out and pick another.';return false}
+ const rows=M.filter(m=>m.st==='soon'&&P[m.id]&&P[m.id].w).map(m=>({user_id:user.id,game_id:gameId(m),week:WEEK,winner:P[m.id].w,away_score:P[m.id].a??null,home_score:P[m.id].h??null}));
+ if(!rows.length)return true;const r=await sb.from('picks').upsert(rows,{onConflict:'user_id,game_id'});
+ if(r.error){toast.textContent='Could not save to your account. Your picks are kept on this device.';return false}return true};
+document.getElementById('save').addEventListener('click',async()=>{readScores();keep();const n=Object.values(P).filter(p=>p.w).length;
+ if(!n){toast.textContent='Pick at least one winner.';return}
+ if(user){toast.textContent='Saving…';if(await sync())toast.textContent=`${n} pick${n>1?'s':''} saved to your account.`;return}
+ toast.textContent=`${n} pick${n>1?'s':''} saved on this device.`;
+ document.getElementById('su-form').hidden=false;document.getElementById('su-done').hidden=true;document.getElementById('su-err').textContent='';
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')});
+const closeDlg=()=>{if(dlg.close)dlg.close();else dlg.removeAttribute('open')};
+document.getElementById('su-later').onclick=closeDlg;document.getElementById('su-ok').onclick=closeDlg;
+document.getElementById('su-form').addEventListener('submit',async e=>{e.preventDefault();
+ const email=document.getElementById('su-email').value.trim(),name=document.getElementById('su-name').value.trim(),err=document.getElementById('su-err');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Enter a valid email address.';return}
+ if(!/^[A-Za-z0-9_. -]{3,20}$/.test(name)){err.textContent='Leaderboard name: 3 to 20 letters, numbers, spaces, dots or underscores.';return}
+ if(!document.getElementById('su-terms').checked){err.textContent='Please accept the Terms and Privacy policy.';return}
+ const msg=document.getElementById('su-msg');
+ if(!sb){msg.textContent='Accounts open very soon. Your picks are saved on this device in the meantime.'}
+ else{const go=document.getElementById('su-go');go.disabled=true;go.textContent='Sending…';
+  const r=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname+'?signin=pickem',data:{username:name,newsletter:document.getElementById('su-news').checked}}});
+  go.disabled=false;go.textContent='Send my sign-in link';
+  if(r.error){err.textContent='Could not send the email. Check the address and try again.';return}
+  msg.textContent=`Check your inbox at ${email} and click the link to confirm. Your picks are saved on this device and will be added to your account when you come back.`}
+ document.getElementById('su-form').hidden=true;document.getElementById('su-done').hidden=false});
+if(sb){sb.auth.onAuthStateChange(async(ev,ses)=>{user=ses?ses.user:null;showAcct();
+  if(user&&ev==='SIGNED_IN'&&/signin=pickem/.test(location.search)){history.replaceState(null,'',location.pathname+'#pickem');route();if(await sync())toast.textContent='Welcome! Your picks are saved to your account.'}});}
 
 /* routing */
 const route=()=>{let h=location.hash.slice(1);if(!['home','games','pickem'].includes(h))h='home';cur=h;for(const v of document.querySelectorAll('.view'))v.classList.toggle('show',v.id==='v-'+h);for(const a of document.querySelectorAll('.tabs a')){if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}if(h==='games')renderList();if(h==='pickem')renderPicks()};

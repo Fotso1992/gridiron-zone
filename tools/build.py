@@ -20,6 +20,8 @@ FB = CFG.get("facebook_url") or "https://www.facebook.com/"
 ADS = (CFG.get("adsense_client") or "").strip()          # e.g. ca-pub-1234567890123456
 SLOT = (CFG.get("adsense_slot") or "").strip()            # optional display ad unit id
 BOOKS = [b for b in CFG.get("sportsbooks", []) if b.get("url")]
+SB_URL = (CFG.get("supabase_url") or "").strip()
+SB_KEY = (CFG.get("supabase_anon_key") or "").strip()   # public "anon" key, safe in the page
 
 TEAMS = {
     "ARI": ("Arizona Cardinals", "#97233f"), "ATL": ("Atlanta Falcons", "#a71930"), "BAL": ("Baltimore Ravens", "#241773"),
@@ -308,7 +310,10 @@ def home(arts):
     news = "".join(card(a, "") for a in rest) or '<p class="meta">More stories are on the way.</p>'
     upd = us_date(arts[0]["dt"]) if arts else us_date(dt.date.today())
     rep = {"{{SITE}}": SITE, "{{LEAD}}": lead_html, "{{NEWS}}": news, "{{UPDATED}}": upd, "{{ADS_HEAD}}": ads_head(),
-           "{{AD_SLOT}}": ad_slot(), "{{BET}}": bet_box(""), "{{FOOTER}}": footer(""), "{{FACEBOOK}}": e(FB)}
+           "{{AD_SLOT}}": ad_slot(), "{{BET}}": bet_box(""), "{{FOOTER}}": footer(""), "{{FACEBOOK}}": e(FB),
+           "{{GZ_CONFIG}}": json.dumps({"supabaseUrl": SB_URL, "supabaseKey": SB_KEY}).replace("</", "<\\/"),
+           "{{SUPABASE_SCRIPT}}": ('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>'
+                                   if SB_URL and SB_KEY else "")}
     for k, v in rep.items():
         t = t.replace(k, v)
     return t
@@ -332,7 +337,10 @@ LEGAL = {
     "privacy": ("Privacy policy", "How Gridiron Zone handles your data, cookies and advertising.", [
         f"Last updated: {us_date(dt.date.today())}.",
         "## Information we collect",
-        "We do not ask you to create an account. Pick'em selections are stored only in your own browser (local storage) and never sent to us.",
+        "You can read the site without an account. To save pick'em selections and appear on the leaderboard, you can create a free account with your email address and a leaderboard name. Until you sign up, picks are stored only in your own browser (local storage).",
+        "## Pick'em accounts",
+        "When you sign up we store your email address, your leaderboard name, your picks, and whether you agreed to receive our emails. Your leaderboard name and points are public; your email address is never shown or sold. Accounts are hosted by our database provider, Supabase. Sign-in uses a one-time link sent to your email, so we never store a password.",
+        "If you opt in, we send weekly pick reminders and NFL news. Every email has an unsubscribe link. To delete your account and picks, contact us and we will remove them.",
         "## Cookies and advertising",
         "This site uses Google AdSense to show ads. Google and its partners use cookies to serve ads based on your prior visits to this and other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visits to this site and/or other sites on the Internet.",
         "You can opt out of personalized advertising by visiting [Google Ads Settings](https://adssettings.google.com/). You can also opt out of some third-party vendors' use of cookies for personalized advertising at [aboutads.info](https://www.aboutads.info/choices/).",
